@@ -6,7 +6,7 @@
 <title>DADZERO · AR</title>
 <meta name="description" content="DADZERO multi-purpose floating venue: view the 3D model in augmented reality.">
 <meta property="og:title" content="DADZERO · AR">
-<meta property="og:image" content="poster.png">
+<meta property="og:image" content="poster-dadzero.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0E16'/%3E%3Cpath transform='translate(8 18) scale(.4)' fill='%23D8BC85' d='M55 72C55 57 54 45 50 39C38 37 18 31 6 10C20 16 36 20 46 22C52 23 57 24 60 26C63 24 68 23 74 22C84 20 100 16 114 10C102 31 82 37 70 39C66 45 65 57 65 72Z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,8 +29,16 @@ a { color: var(--song-ink); }
 main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 8px 20px 28px; display: grid; gap: 18px; align-content: start; }
 h1 { margin: 6px 0 0; font-size: clamp(26px, 6vw, 40px); line-height: 1.3; font-weight: 600; color: var(--heading); }
 .lead { margin: 0; color: var(--muted); max-width: 58ch; }
-.ship { position: relative; display: block; margin: 4px auto 0; width: 100%; max-width: 760px; }
-.ship img { display: block; width: 100%; height: auto; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .55)); }
+.ship { position: relative; display: block; margin: 4px auto 0; width: 100%; max-width: 760px; aspect-ratio: 900 / 560; }
+.ship img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .55)); }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+.pick legend { margin-bottom: 8px; padding: 0; color: var(--heading); font-weight: 600; font-size: 15px; }
+.pick button { display: grid; gap: 4px; justify-items: center; align-content: start; min-height: 44px; padding: 8px 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1.35; text-align: center; cursor: pointer; }
+.pick button img { width: 100%; height: 58px; object-fit: contain; }
+.pick button:hover { border-color: var(--song-ink); }
+.pick button[aria-checked="true"] { border-color: var(--song); box-shadow: inset 0 0 0 1px var(--song); color: var(--heading); }
+.cap { margin: -4px auto 0; max-width: 62ch; text-align: center; color: var(--muted); font-size: 15px; }
+.cap b { color: var(--song-ink); font-weight: 600; }
 .ship::after { content: ""; position: absolute; inset: auto 8% -4% 8%; height: 14%; background: radial-gradient(closest-side, rgba(79, 227, 218, .14), transparent); z-index: -1; }
 .go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 420px; min-height: 58px; margin: 0 auto; padding: 0 24px; border: 0; border-radius: 10px; background: var(--song); color: var(--on-song); font: inherit; font-size: 19px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .go:hover { background: var(--song-hi); }
@@ -62,9 +70,20 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
 <main>
   <div>
     <h1 data-t="h1">کشتی را روی میز خودتان ببینید</h1>
-    <p class="lead" data-t="lead">مدل سه‌بعدی کشتی چندمنظوره‌ی DADZERO با مقیاس ۱:۱۰۰، حدود ۵۸ سانتی‌متر. بدون نصب برنامه.</p>
+    <p class="lead" data-t="lead">مدل سه‌بعدی کشتی چندمنظوره‌ی DADZERO با فضای داخلی: کل کشتی روی آب، طبقه‌ها جدا از هم، یا هر طبقه به‌تنهایی. بدون نصب برنامه.</p>
   </div>
-  <a class="ship" id="ship" href="dadzero.usdz"><img src="poster.png" width="1000" height="566" alt="DADZERO"></a>
+  <a class="ship" id="ship" href="dadzero.usdz"><img id="poster" src="poster-dadzero.png" width="900" height="476" alt="DADZERO"></a>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <fieldset class="pick" id="pick">
+    <legend data-t="pick">کدام را ببینید؟</legend>
+    <button type="button" role="radio" data-v="dadzero"><img src="poster-dadzero.png" alt=""><span data-t="v_dadzero"></span></button>
+    <button type="button" role="radio" data-v="dadzero-decks"><img src="poster-dadzero-decks.png" alt=""><span data-t="v_dadzero-decks"></span></button>
+    <button type="button" role="radio" data-v="deck-lower"><img src="poster-deck-lower.png" alt=""><span data-t="v_deck-lower"></span></button>
+    <button type="button" role="radio" data-v="deck-main"><img src="poster-deck-main.png" alt=""><span data-t="v_deck-main"></span></button>
+    <button type="button" role="radio" data-v="deck-1"><img src="poster-deck-1.png" alt=""><span data-t="v_deck-1"></span></button>
+    <button type="button" role="radio" data-v="deck-2"><img src="poster-deck-2.png" alt=""><span data-t="v_deck-2"></span></button>
+    <button type="button" role="radio" data-v="deck-roof"><img src="poster-deck-roof.png" alt=""><span data-t="v_deck-roof"></span></button>
+  </fieldset>
   <button class="go phone" type="button" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7L12 2.5Zm0 2.3 6 3.2-6 3.2-6-3.2 6-3.2ZM5.5 9.7l5.5 2.9v6.3l-5.5-2.9V9.7Zm7.5 9.2v-6.3l5.5-2.9v6.3L13 18.9Z" fill="currentColor"/></svg><span data-t="go">مشاهده در AR</span></button>
   <ol class="how phone">
     <li data-t="s1">دکمه را بزنید</li>
@@ -76,21 +95,21 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
     <div>
       <h2 id="dh" data-t="dh">با دوربین گوشی اسکن کنید</h2>
       <p data-t="dp">واقعیت افزوده روی آیفون، آیپد و گوشی‌های اندروید کار می‌کند. کد را با دوربین گوشی اسکن کنید و دکمه‌ی «مشاهده در AR» را بزنید.</p>
-      <p class="files"><span data-t="files">فایل‌های مدل:</span> <a href="dadzero.usdz" download>USDZ</a> · <a href="dadzero.glb" download>GLB</a></p>
+      <p class="files"><span data-t="files">فایل‌های مدل:</span> <a id="fu" href="dadzero.usdz" download>USDZ</a> · <a id="fg" href="dadzero.glb" download>GLB</a></p>
     </div>
   </section>
-  <p class="note" data-t="note">مدل از روی تصویرهای مدل مهندسی بازسازی شده و ابعادش تقریبی است.</p>
+  <p class="note" data-t="note">بدنه از روی تصویرهای مدل مهندسی بازسازی شده و ابعادش تقریبی است. چیدمان، رنگ‌ها و نورهای داخلی پیشنهادی‌اند و از نقشه‌های داخلی گرفته نشده‌اند.</p>
 </main>
 <footer>DADZERO · Istanbul · Bosphorus</footer>
 <script>
 (function () {
   "use strict";
   var TX = {
-    fa: { dir: "rtl", h1: "کشتی را روی میز خودتان ببینید", lead: "مدل سه‌بعدی کشتی چندمنظوره‌ی DADZERO با مقیاس ۱:۱۰۰، حدود ۵۸ سانتی‌متر. بدون نصب برنامه.", go: "مشاهده در AR", s1: "دکمه را بزنید", s2: "گوشی را آرام روی یک سطح صاف بچرخانید", s3: "دور کشتی راه بروید؛ با دو انگشت بزرگش کنید", dh: "با دوربین گوشی اسکن کنید", dp: "واقعیت افزوده روی آیفون، آیپد و گوشی‌های اندروید کار می‌کند. کد را با دوربین گوشی اسکن کنید و دکمه‌ی «مشاهده در AR» را بزنید.", files: "فایل‌های مدل:", note: "مدل از روی تصویرهای مدل مهندسی بازسازی شده و ابعادش تقریبی است.", title: "DADZERO · واقعیت افزوده" },
-    tr: { dir: "ltr", h1: "Gemiyi kendi masanızda görün", lead: "DADZERO çok amaçlı geminin 3B modeli, 1:100 ölçekte, yaklaşık 58 cm. Uygulama gerekmez.", go: "AR'de görüntüle", s1: "Düğmeye dokunun", s2: "Telefonu düz bir yüzeyin üzerinde yavaşça gezdirin", s3: "Geminin etrafında dolaşın; iki parmakla büyütün", dh: "Telefon kamerasıyla tarayın", dp: "Artırılmış gerçeklik iPhone, iPad ve Android telefonlarda çalışır. Kodu telefon kamerasıyla tarayın ve “AR'de görüntüle” düğmesine dokunun.", files: "Model dosyaları:", note: "Model, mühendislik modelinin görüntülerinden yeniden oluşturulmuştur; ölçüler yaklaşıktır.", title: "DADZERO · Artırılmış gerçeklik" },
-    en: { dir: "ltr", h1: "See the vessel on your own table", lead: "3D model of the DADZERO multi-purpose vessel at 1:100 scale, about 58 cm. No app needed.", go: "View in AR", s1: "Tap the button", s2: "Move the phone slowly over a flat surface", s3: "Walk around the vessel; pinch to enlarge", dh: "Scan with your phone camera", dp: "Augmented reality works on iPhone, iPad and Android phones. Scan the code with your phone camera and tap “View in AR”.", files: "Model files:", note: "The model was rebuilt from images of the engineering model; dimensions are approximate.", title: "DADZERO · Augmented reality" },
-    ar: { dir: "rtl", h1: "شاهد السفينة على طاولتك", lead: "نموذج ثلاثي الأبعاد لسفينة DADZERO متعددة الاستخدامات بمقياس 1:100، نحو 58 سم. دون تثبيت أي تطبيق.", go: "عرض بالواقع المعزّز", s1: "اضغط الزر", s2: "حرّك الهاتف ببطء فوق سطح مستوٍ", s3: "تجوّل حول السفينة؛ كبّرها بإصبعين", dh: "امسح الرمز بكاميرا الهاتف", dp: "يعمل الواقع المعزّز على آيفون وآيباد وهواتف أندرويد. امسح الرمز بكاميرا الهاتف واضغط «عرض بالواقع المعزّز».", files: "ملفات النموذج:", note: "أُعيد بناء النموذج من صور النموذج الهندسي، والأبعاد تقريبية.", title: "DADZERO · الواقع المعزّز" },
-    ru: { dir: "ltr", h1: "Судно у вас на столе", lead: "3D-модель многоцелевого судна DADZERO в масштабе 1:100, около 58 см. Приложение не нужно.", go: "Смотреть в AR", s1: "Нажмите кнопку", s2: "Медленно ведите телефоном над ровной поверхностью", s3: "Обойдите судно; увеличьте двумя пальцами", dh: "Отсканируйте камерой телефона", dp: "Дополненная реальность работает на iPhone, iPad и телефонах Android. Отсканируйте код камерой телефона и нажмите «Смотреть в AR».", files: "Файлы модели:", note: "Модель восстановлена по изображениям инженерной модели; размеры приблизительные.", title: "DADZERO · Дополненная реальность" }
+    fa: { dir: "rtl", h1: "کشتی را روی میز خودتان ببینید", lead: "مدل سه‌بعدی کشتی چندمنظوره‌ی DADZERO با فضای داخلی: کل کشتی روی آب، طبقه‌ها جدا از هم، یا هر طبقه به‌تنهایی. بدون نصب برنامه.", go: "مشاهده در AR", s1: "دکمه را بزنید", s2: "گوشی را آرام روی یک سطح صاف بچرخانید", s3: "دور کشتی راه بروید؛ با دو انگشت بزرگش کنید", dh: "با دوربین گوشی اسکن کنید", dp: "واقعیت افزوده روی آیفون، آیپد و گوشی‌های اندروید کار می‌کند. کد را با دوربین گوشی اسکن کنید و دکمه‌ی «مشاهده در AR» را بزنید.", files: "فایل‌های مدل:", note: "بدنه از روی تصویرهای مدل مهندسی بازسازی شده و ابعادش تقریبی است. چیدمان، رنگ‌ها و نورهای داخلی پیشنهادی‌اند و از نقشه‌های داخلی گرفته نشده‌اند.", pick: "کدام را ببینید؟", "v_dadzero": "کل کشتی روی آب", "d_dadzero": "کشتی تا خط آبخور در آب شناور است · ۱:۱۰۰ · حدود ۶۸ سانتی‌متر با پایه‌ی آب", "v_dadzero-decks": "طبقه‌ها جدا از هم", "d_dadzero-decks": "هر طبقه بالای طبقه‌ی زیرینش معلق است تا داخلش دیده شود · ۱:۱۰۰", "v_deck-lower": "زیر عرشه", "d_deck-lower": "موتورخانه با سه موتور و دو پروانه، ژنراتورها، تابلوی برق، آشپزخانه، سردخانه و انبار · ۱:۷۵", "v_deck-main": "عرشه‌ی اصلی", "d_deck-main": "سالن رویداد: سن با پرده‌ی نمایش و نورپردازی، ردیف صندلی‌های تئاتری، بار، لانژ و عرشه‌ی باز جلو · ۱:۷۵", "v_deck-1": "طبقه‌ی ۱", "d_deck-1": "لژهای VIP رو به سالن با مبل و آباژور، کافه و اتاق فرمان · ۱:۷۵", "v_deck-2": "طبقه‌ی ۲", "d_deck-2": "رستوران با میزهای سفید و چراغ‌های آویز، و اتاق غذاخوری VIP با لوستر · ۱:۷۵", "v_deck-roof": "بام و Sun Deck", "d_deck-roof": "سقف‌های شیشه‌ای و لوسترهای سالن، بار، میزهای چتردار، تخت‌های آفتاب و ریسه‌ی نور · ۱:۷۵", title: "DADZERO · واقعیت افزوده" },
+    tr: { dir: "ltr", h1: "Gemiyi kendi masanızda görün", lead: "DADZERO çok amaçlı geminin iç mekânlı 3B modeli: suda tüm gemi, ayrılmış katlar veya her kat tek başına. Uygulama gerekmez.", go: "AR'de görüntüle", s1: "Düğmeye dokunun", s2: "Telefonu düz bir yüzeyin üzerinde yavaşça gezdirin", s3: "Geminin etrafında dolaşın; iki parmakla büyütün", dh: "Telefon kamerasıyla tarayın", dp: "Artırılmış gerçeklik iPhone, iPad ve Android telefonlarda çalışır. Kodu telefon kamerasıyla tarayın ve “AR'de görüntüle” düğmesine dokunun.", files: "Model dosyaları:", note: "Gövde, mühendislik modelinin görüntülerinden yeniden oluşturuldu; ölçüler yaklaşıktır. İç yerleşim, renkler ve aydınlatma bir öneridir, iç mekân çizimlerinden alınmamıştır.", pick: "Neyi görmek istersiniz?", "v_dadzero": "Suda tüm gemi", "d_dadzero": "Gemi su hattına kadar suda yüzüyor · 1:100 · su tabanıyla yaklaşık 68 cm", "v_dadzero-decks": "Ayrılmış katlar", "d_dadzero-decks": "İçi görünsün diye her kat alttakinin üzerinde havada · 1:100", "v_deck-lower": "Ana güverte altı", "d_deck-lower": "Üç ana makine ve iki pervaneli makine dairesi, jeneratörler, elektrik panosu, mutfak, soğuk oda ve depo · 1:75", "v_deck-main": "Ana güverte", "d_deck-main": "Etkinlik salonu: perdeli ve ışıklı sahne, tiyatro koltuk sıraları, bar, lounge ve açık baş güverte · 1:75", "v_deck-1": "1. kat", "d_deck-1": "Salona bakan koltuklu ve lambalı VIP locaları, kafe ve köprüüstü · 1:75", "v_deck-2": "2. kat", "d_deck-2": "Beyaz örtülü masalar ve sarkıt lambalarla restoran, avizeli VIP yemek odası · 1:75", "v_deck-roof": "Çatı ve Sun Deck", "d_deck-roof": "Cam tavanlar ve salon avizeleri, bar, şemsiyeli masalar, şezlonglar ve ip ışıklar · 1:75", title: "DADZERO · Artırılmış gerçeklik" },
+    en: { dir: "ltr", h1: "See the vessel on your own table", lead: "3D model of the DADZERO multi-purpose vessel with its interior: the whole ship on the water, the decks lifted apart, or each deck on its own. No app needed.", go: "View in AR", s1: "Tap the button", s2: "Move the phone slowly over a flat surface", s3: "Walk around the vessel; pinch to enlarge", dh: "Scan with your phone camera", dp: "Augmented reality works on iPhone, iPad and Android phones. Scan the code with your phone camera and tap “View in AR”.", files: "Model files:", note: "The hull was rebuilt from images of the engineering model; dimensions are approximate. The interior layout, colours and lighting are a proposal, not taken from interior drawings.", pick: "What would you like to see?", "v_dadzero": "Whole ship on the water", "d_dadzero": "The ship floats in the water up to its waterline · 1:100 · about 68 cm with the water base", "v_dadzero-decks": "Decks lifted apart", "d_dadzero-decks": "Each deck hovers above the one below so you can see inside · 1:100", "v_deck-lower": "Below deck", "d_deck-lower": "Engine room with three main engines and two propellers, generators, switchboard, galley, cold rooms and stores · 1:75", "v_deck-main": "Main deck", "d_deck-main": "Event hall: stage with screen and lighting, rows of theatre seats, bar, lounge and the open bow deck · 1:75", "v_deck-1": "Deck 1", "d_deck-1": "VIP boxes facing the hall with armchairs and lamps, café and wheelhouse · 1:75", "v_deck-2": "Deck 2", "d_deck-2": "Restaurant with white-clothed tables and pendant lights, and a VIP dining room with a chandelier · 1:75", "v_deck-roof": "Roof and Sun Deck", "d_deck-roof": "Glass roofs and the hall chandeliers, bar, umbrella tables, sun loungers and string lights · 1:75", title: "DADZERO · Augmented reality" },
+    ar: { dir: "rtl", h1: "شاهد السفينة على طاولتك", lead: "نموذج ثلاثي الأبعاد لسفينة DADZERO متعددة الاستخدامات مع فضائها الداخلي: السفينة كاملة على الماء، أو الطوابق مفصولة، أو كل طابق وحده. دون تثبيت أي تطبيق.", go: "عرض بالواقع المعزّز", s1: "اضغط الزر", s2: "حرّك الهاتف ببطء فوق سطح مستوٍ", s3: "تجوّل حول السفينة؛ كبّرها بإصبعين", dh: "امسح الرمز بكاميرا الهاتف", dp: "يعمل الواقع المعزّز على آيفون وآيباد وهواتف أندرويد. امسح الرمز بكاميرا الهاتف واضغط «عرض بالواقع المعزّز».", files: "ملفات النموذج:", note: "أُعيد بناء الهيكل من صور النموذج الهندسي، والأبعاد تقريبية. التصميم الداخلي والألوان والإضاءة مقترحة، وليست مأخوذة من مخططات داخلية.", pick: "ماذا تريد أن ترى؟", "v_dadzero": "السفينة كاملة على الماء", "d_dadzero": "السفينة طافية في الماء حتى خط الغاطس · 1:100 · نحو 68 سم مع قاعدة الماء", "v_dadzero-decks": "الطوابق مفصولة", "d_dadzero-decks": "كل طابق معلّق فوق الذي تحته ليظهر داخله · 1:100", "v_deck-lower": "تحت السطح", "d_deck-lower": "غرفة المحركات بثلاثة محركات ومروحتين، والمولدات، ولوحة الكهرباء، والمطبخ، وغرف التبريد والمخازن · 1:75", "v_deck-main": "السطح الرئيسي", "d_deck-main": "قاعة الفعاليات: مسرح بشاشة وإضاءة، وصفوف مقاعد مسرحية، وبار، وصالة جلوس، والسطح الأمامي المفتوح · 1:75", "v_deck-1": "الطابق 1", "d_deck-1": "مقصورات VIP مطلة على القاعة بمقاعد ومصابيح، ومقهى، وغرفة القيادة · 1:75", "v_deck-2": "الطابق 2", "d_deck-2": "مطعم بطاولات بيضاء ومصابيح معلّقة، وغرفة طعام VIP بثريا · 1:75", "v_deck-roof": "السطح العلوي وSun Deck", "d_deck-roof": "أسقف زجاجية وثريات القاعة، وبار، وطاولات بمظلات، وكراسي تشمّس، وأضواء معلّقة · 1:75", title: "DADZERO · الواقع المعزّز" },
+    ru: { dir: "ltr", h1: "Судно у вас на столе", lead: "3D-модель многоцелевого судна DADZERO с интерьером: всё судно на воде, разнесённые палубы или каждая палуба отдельно. Приложение не нужно.", go: "Смотреть в AR", s1: "Нажмите кнопку", s2: "Медленно ведите телефоном над ровной поверхностью", s3: "Обойдите судно; увеличьте двумя пальцами", dh: "Отсканируйте камерой телефона", dp: "Дополненная реальность работает на iPhone, iPad и телефонах Android. Отсканируйте код камерой телефона и нажмите «Смотреть в AR».", files: "Файлы модели:", note: "Корпус восстановлен по изображениям инженерной модели; размеры приблизительные. Планировка, цвета и освещение интерьера — предложение, а не данные чертежей.", pick: "Что показать?", "v_dadzero": "Всё судно на воде", "d_dadzero": "Судно на плаву, погружено до ватерлинии · 1:100 · около 68 см с водой", "v_dadzero-decks": "Разнесённые палубы", "d_dadzero-decks": "Каждая палуба поднята над нижней, чтобы был виден интерьер · 1:100", "v_deck-lower": "Под палубой", "d_deck-lower": "Машинное отделение с тремя двигателями и двумя винтами, генераторы, электрощит, камбуз, холодильные камеры и склады · 1:75", "v_deck-main": "Главная палуба", "d_deck-main": "Зал мероприятий: сцена с экраном и светом, ряды театральных кресел, бар, лаунж и открытая носовая палуба · 1:75", "v_deck-1": "Палуба 1", "d_deck-1": "VIP-ложи с креслами и торшерами с видом на зал, кафе и рулевая рубка · 1:75", "v_deck-2": "Палуба 2", "d_deck-2": "Ресторан со столами в белых скатертях и подвесными светильниками, VIP-столовая с люстрой · 1:75", "v_deck-roof": "Крыша и Sun Deck", "d_deck-roof": "Стеклянные крыши и люстры зала, бар, столики с зонтами, шезлонги и гирлянды · 1:75", title: "DADZERO · Дополненная реальность" }
   };
   var root = document.documentElement;
   function setLang(l) {
@@ -99,11 +118,35 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
     [].forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = t[el.getAttribute("data-t")]; });
     [].forEach.call(document.querySelectorAll("[data-lang]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false"); });
     try { localStorage.setItem("dz-lang", l); } catch (e) {}
+    lang = l; if (cur) { choose(cur); }
+  }
+  /* model versions: whole ship, decks apart, one deck. #deck-main etc. in the address opens that one */
+  var lang = "en", cur = null, H = { "dadzero": 476, "dadzero-decks": 708, "deck-lower": 397, "deck-main": 417, "deck-1": 420, "deck-2": 414, "deck-roof": 443 };
+  function choose(v) {
+    if (!H[v]) { v = "dadzero"; }
+    cur = v;
+    var t = TX[lang] || TX.en, poster = document.getElementById("poster");
+    poster.src = "poster-" + v + ".png"; poster.height = H[v]; poster.alt = "DADZERO · " + t["v_" + v];
+    document.getElementById("cap").innerHTML = "";
+    var b = document.createElement("b"); b.textContent = t["v_" + v];
+    document.getElementById("cap").append(b, document.createTextNode(" · " + t["d_" + v]));
+    document.getElementById("ship").setAttribute("href", v + ".usdz");
+    document.getElementById("fu").href = v + ".usdz"; document.getElementById("fg").href = v + ".glb";
+    [].forEach.call(document.querySelectorAll("[data-v]"), function (x) { var on = x.getAttribute("data-v") === v; x.setAttribute("aria-checked", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; });
+    if (location.hash.slice(1) !== v) { history.replaceState(null, "", v === "dadzero" ? location.pathname + location.search : "#" + v); }
+    if (root.classList.contains("is-desktop")) { document.getElementById("ship").removeAttribute("href"); }
   }
   var saved = null; try { saved = localStorage.getItem("dz-lang"); } catch (e) {}
   var pick = saved && TX[saved] ? saved : null;
   if (!pick) { (navigator.languages || [navigator.language || "en"]).some(function (x) { x = String(x).slice(0, 2).toLowerCase(); if (TX[x]) { pick = x; return true; } return false; }); }
   setLang(pick || "en");
+  [].forEach.call(document.querySelectorAll("[data-v]"), function (x) { x.addEventListener("click", function () { choose(x.getAttribute("data-v")); }); });
+  document.getElementById("pick").addEventListener("keydown", function (e) {
+    var all = [].slice.call(document.querySelectorAll("[data-v]")), i = all.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (i < 0 || !d) { return; }
+    if (root.dir === "rtl" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { d = -d; }
+    e.preventDefault(); var n = all[(i + d + all.length) % all.length]; choose(n.getAttribute("data-v")); n.focus();
+  });
   [].forEach.call(document.querySelectorAll("[data-lang]"), function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
 
   /* iPhone / iPad: AR Quick Look. Android: Google Scene Viewer. Anything else: show the QR code. */
@@ -111,15 +154,16 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
   var ios = !!(probe.relList && probe.relList.supports && probe.relList.supports("ar"));
   var android = /android/i.test(navigator.userAgent);
   var ship = document.getElementById("ship"), go = document.getElementById("go");
-  var usdz = new URL("dadzero.usdz", location.href).href, glb = new URL("dadzero.glb", location.href).href;
   if (ios) { ship.rel = "ar"; }
-  if (!ios && !android) { root.classList.add("is-desktop"); ship.removeAttribute("href"); }
+  if (!ios && !android) { root.classList.add("is-desktop"); }
+  choose(location.hash.slice(1));
   function openAR() {
+    var base = location.href.split("#")[0], usdz = new URL(cur + ".usdz", base).href, glb = new URL(cur + ".glb", base).href;
     if (ios) {
       var a = document.createElement("a"); a.rel = "ar"; a.href = usdz; a.appendChild(document.createElement("img")); a.click();
     } else if (android) {
-      var back = location.href.split("#")[0];
-      location.href = "intent://arvr.google.com/scene-viewer/1.2?file=" + encodeURIComponent(glb) + "&mode=ar_preferred&title=DADZERO" +
+      var back = location.href;
+      location.href = "intent://arvr.google.com/scene-viewer/1.2?file=" + encodeURIComponent(glb) + "&mode=ar_preferred&title=" + encodeURIComponent("DADZERO · " + (TX[lang] || TX.en)["v_" + cur]) +
         "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=" + encodeURIComponent(back) + ";end;";
     }
   }
