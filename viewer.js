@@ -1,10 +1,13 @@
-/* DADZERO: the 3D view on the AR page. Loaded only when someone asks for it (or on a computer).
-   Shows the same .glb files the Android AR view uses, with arrow and zoom buttons, drag and keyboard. */
-import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+/* DADZERO: the live 3D view of the ship, used on the AR page (with arrow and zoom buttons) and at the top of the
+   site (drag with the mouse). It shows the same .glb files the Android AR view uses. The same file sits in
+   ar-page/ and dadzero-site/; keep the two copies identical.
+   create(canvas, { home: { az, pol, zoom }, spin: radians per second until the first touch }) */
+import * as THREE from "./vendor/three.module.min.js";
+import { GLTFLoader } from "./vendor/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "./vendor/jsm/environments/RoomEnvironment.js";
 
-export function create(canvas) {
+export function create(canvas, opts) {
+  opts = opts || {};
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -13,9 +16,13 @@ export function create(canvas) {
   scene.environmentIntensity = .95;
   const camera = new THREE.PerspectiveCamera(30, 1, .01, 50), loader = new GLTFLoader();
   /* az: angle round the ship (0 = from the starboard side), pol: angle down from straight above, zoom: 1 = whole model */
-  const HOME = { az: .61, pol: 1.2, zoom: 1 }, now = Object.assign({}, HOME), goal = Object.assign({}, HOME);
+  const HOME = Object.assign({ az: .61, pol: 1.2, zoom: 1 }, opts.home), now = Object.assign({}, HOME), goal = Object.assign({}, HOME);
   const centre = new THREE.Vector3();
   let model = null, hx = .34, hy = .09, hz = .15, raf = 0, ticket = 0;
+  /* slow turn: only until someone touches the model, only while it is on screen, never with reduced motion */
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let spin = opts.spin && !calm ? opts.spin : 0, onScreen = true, lastT = 0;
+  function still() { spin = 0; }
 
   /* distance at which the model's box stays inside the frame at this tilt, whichever way it is turned.
      It follows the tilt, so the model also stays in view from above; turning never changes the size */
@@ -33,9 +40,11 @@ export function create(canvas) {
     return need * 1.04;
   }
   function clamp() { goal.pol = Math.min(1.5, Math.max(.12, goal.pol)); goal.zoom = Math.min(6, Math.max(.6, goal.zoom)); }
-  function frame() {
+  function frame(t) {
     raf = 0;
     let moving = false;
+    if (spin && model && onScreen && !document.hidden) { const dt = lastT ? Math.min(.1, (t - lastT) / 1000) : 0; goal.az += spin * dt; now.az = goal.az; moving = true; }
+    lastT = t;
     for (const k of ["az", "pol", "zoom"]) { const d = goal[k] - now[k]; if (Math.abs(d) > 1e-4) { now[k] += d * .2; moving = true; } else { now[k] = goal[k]; } }
     const dist = fit(now.pol) / now.zoom, s = Math.sin(now.pol);
     camera.position.set(centre.x + dist * s * Math.sin(now.az), centre.y + dist * Math.cos(now.pol), centre.z + dist * s * Math.cos(now.az));
@@ -51,6 +60,7 @@ export function create(canvas) {
   }
   function act(what) {
     const STEP = Math.PI / 6;
+    still();
     if (what === "left") { goal.az -= STEP; } else if (what === "right") { goal.az += STEP; }
     else if (what === "up") { goal.pol -= STEP / 2; } else if (what === "down") { goal.pol += STEP / 2; }
     else if (what === "in") { goal.zoom *= 1.3; } else if (what === "out") { goal.zoom /= 1.3; }
@@ -70,7 +80,7 @@ export function create(canvas) {
 
   /* drag: sideways turns the ship; up and down tilts with a mouse (on touch, vertical swipes scroll the page) */
   let drag = null;
-  canvas.addEventListener("pointerdown", function (e) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} canvas.style.cursor = "grabbing"; });
+  canvas.addEventListener("pointerdown", function (e) { still(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} canvas.style.cursor = "grabbing"; });
   canvas.addEventListener("pointermove", function (e) {
     if (!drag || drag.id !== e.pointerId) { return; }
     goal.az -= (e.clientX - drag.x) * .008; if (e.pointerType === "mouse") { goal.pol -= (e.clientY - drag.y) * .006; }
@@ -83,5 +93,7 @@ export function create(canvas) {
   });
   if (window.ResizeObserver) { new ResizeObserver(size).observe(canvas); } else { window.addEventListener("resize", size); }
   canvas.addEventListener("webglcontextrestored", draw);
+  if (spin && window.IntersectionObserver) { new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; lastT = 0; draw(); }).observe(canvas); }
+  document.addEventListener("visibilitychange", function () { lastT = 0; draw(); });
   return { load: load, act: act, size: size, state: function () { return { now: Object.assign({}, now), goal: Object.assign({}, goal), loaded: !!model }; } };
 }
