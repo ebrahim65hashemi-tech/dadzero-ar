@@ -8,6 +8,11 @@
 <meta property="og:title" content="DADZERO · AR">
 <meta property="og:image" content="poster-dadzero.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0E16'/%3E%3Cpath transform='translate(8 18) scale(.4)' fill='%23D8BC85' d='M55 72C55 57 54 45 50 39C38 37 18 31 6 10C20 16 36 20 46 22C52 23 57 24 60 26C63 24 68 23 74 22C84 20 100 16 114 10C102 31 82 37 70 39C66 45 65 57 65 72Z'/%3E%3C/svg%3E">
+<link rel="modulepreload" href="viewer.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/jsm/environments/RoomEnvironment.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Cinzel:wght@500;600&display=swap">
@@ -121,7 +126,7 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
   </div>
   <div class="v3" id="v3">
   <div class="ship" id="stage">
-    <a id="ship" href="dadzero.usdz"><img id="poster" src="poster-dadzero.png" width="900" height="481" alt="DADZERO"></a>
+    <a id="ship" href="dadzero.usdz"><img id="poster" src="poster-dadzero.png" fetchpriority="high" width="900" height="481" alt="DADZERO"></a>
     <canvas id="view" hidden tabindex="0" role="img" data-ta="view"></canvas>
     <p class="load" id="load" role="status"></p>
     <button type="button" class="fs" id="fs" data-ta="fs_on"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -241,10 +246,14 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
   var V = null, starting = null, shown = null, stage = document.getElementById("stage"), canvas = document.getElementById("view"), msg = "";
   function show(v, name) { shown = name; say("loading"); return v.load(name).then(function () { if (shown === name) { say(""); } }, function () { if (shown === name) { say("fail"); } }); }
   function say(k) { msg = k; document.getElementById("load").textContent = k ? (TX[lang] || TX.en)[k] : ""; }
+  /* iPhone: fetch the AR file in the background once the 3D view is up, so that "View in AR" can open it from the
+     browser's cache instead of downloading it after the tap */
+  var warmed = {};
+  function warm() { if (ios && !warmed[cur] && window.fetch) { warmed[cur] = 1; fetch(cur + ".usdz").then(function (r) { return r.blob(); }).catch(function () {}); } }
   function start3d() {
     if (!starting) {
       say("loading");
-      starting = import("./viewer.js").then(function (m) { var v = m.create(canvas); canvas.hidden = false; shown = cur; return v.load(cur).then(function () { V = v; stage.classList.add("is-3d"); say(""); if (shown !== cur) { show(v, cur); } return v; }); });
+      starting = import("./viewer.js").then(function (m) { var v = m.create(canvas), e = early && early.name === cur ? early.data : null; early = null; canvas.hidden = false; shown = cur; return v.load(cur, e).then(function () { V = v; stage.classList.add("is-3d"); say(""); if (shown !== cur) { show(v, cur); } warm(); return v; }); });
       starting.catch(function () { canvas.hidden = true; say("fail"); });
     }
     return starting;
@@ -295,7 +304,11 @@ footer { padding: 14px 20px 22px; text-align: center; color: var(--muted); font-
   if (ios) { ship.rel = "ar"; }
   if (!ios && !android && !apple) { root.classList.add("is-desktop"); }
   choose(location.hash.slice(1));
-  if (root.classList.contains("is-desktop")) { setTimeout(start3d, 200); }
+  /* the 3D view starts on every device as soon as the page is up. The model file is requested here, at the same
+     time as the viewer code, so the two download side by side */
+  var early = null;
+  if (window.fetch) { early = { name: cur, data: fetch(cur + ".glb").then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.arrayBuffer(); }) }; early.data.catch(function () {}); }
+  setTimeout(start3d, 0);
   function openAR() {
     var base = location.href.split("#")[0], usdz = new URL(cur + ".usdz", base).href, glb = new URL(cur + ".glb", base).href;
     if (ios) {

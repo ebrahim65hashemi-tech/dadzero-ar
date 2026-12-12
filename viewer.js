@@ -66,9 +66,11 @@ export function create(canvas, opts) {
     else if (what === "reset") { goal.az = HOME.az + Math.round((now.az - HOME.az) / (2 * Math.PI)) * 2 * Math.PI; goal.pol = HOME.pol; goal.zoom = HOME.zoom; }
     clamp(); draw();
   }
-  function load(name) {
-    const mine = ++ticket;
-    return loader.loadAsync(name + ".glb").then(function (g) {
+  /* data: the file's bytes, when the page has already started downloading them (a promise of an ArrayBuffer) */
+  function load(name, data) {
+    const mine = ++ticket, file = function () { return loader.loadAsync(name + ".glb"); };
+    const got = data ? data.then(function (buf) { return new Promise(function (ok, no) { loader.parse(buf, "", ok, no); }); }).catch(file) : file();
+    return got.then(function (g) {
       if (mine !== ticket) { return; }                     /* a newer choice was made while this one loaded */
       if (model) { scene.remove(model); model.traverse(function (o) { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
       model = g.scene; scene.add(model);
