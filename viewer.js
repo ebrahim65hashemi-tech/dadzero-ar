@@ -77,15 +77,24 @@ export function create(canvas, opts) {
     });
   }
 
-  /* drag: sideways turns the ship; up and down tilts with a mouse (on touch, vertical swipes scroll the page) */
-  let drag = null;
-  canvas.addEventListener("pointerdown", function (e) { still(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} canvas.style.cursor = "grabbing"; });
+  /* drag: sideways turns the ship; up and down tilts with a mouse (on touch, vertical swipes scroll the page).
+     Two fingers: pinch to zoom. */
+  let drag = null, free = false;       /* free: a finger may tilt too (full-screen view, where the page does not scroll) */
+  const fingers = new Map(); let spread = 0;
+  function gap() { const p = Array.from(fingers.values()); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  canvas.addEventListener("pointerdown", function (e) {
+    still(); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) { spread = gap(); drag = null; } else { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {} canvas.style.cursor = "grabbing";
+  });
   canvas.addEventListener("pointermove", function (e) {
+    if (fingers.has(e.pointerId)) { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); }
+    if (fingers.size === 2 && spread) { const d = gap(); if (d > 0) { goal.zoom *= d / spread; spread = d; clamp(); now.zoom = goal.zoom; draw(); } return; }
     if (!drag || drag.id !== e.pointerId) { return; }
-    goal.az -= (e.clientX - drag.x) * .008; if (e.pointerType === "mouse") { goal.pol -= (e.clientY - drag.y) * .006; }
+    goal.az -= (e.clientX - drag.x) * .008; if (free || e.pointerType === "mouse") { goal.pol -= (e.clientY - drag.y) * .006; }
     drag.x = e.clientX; drag.y = e.clientY; clamp(); now.az = goal.az; now.pol = goal.pol; draw();
   });
-  ["pointerup", "pointercancel"].forEach(function (n) { canvas.addEventListener(n, function () { drag = null; canvas.style.cursor = ""; }); });
+  ["pointerup", "pointercancel"].forEach(function (n) { canvas.addEventListener(n, function (e) { fingers.delete(e.pointerId); spread = 0; drag = null; canvas.style.cursor = ""; }); });
   canvas.addEventListener("keydown", function (e) {
     const k = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", "+": "in", "=": "in", "-": "out", "0": "reset" }[e.key];
     if (k) { e.preventDefault(); act(k); }
@@ -94,5 +103,6 @@ export function create(canvas, opts) {
   canvas.addEventListener("webglcontextrestored", draw);
   if (spin && window.IntersectionObserver) { new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; lastT = 0; draw(); }).observe(canvas); }
   document.addEventListener("visibilitychange", function () { lastT = 0; draw(); });
-  return { load: load, act: act, size: size, state: function () { return { now: Object.assign({}, now), goal: Object.assign({}, goal), loaded: !!model }; } };
+  function setFree(on) { free = !!on; canvas.style.touchAction = free ? "none" : ""; }
+  return { load: load, act: act, size: size, free: setFree, state: function () { return { now: Object.assign({}, now), goal: Object.assign({}, goal), loaded: !!model }; } };
 }
