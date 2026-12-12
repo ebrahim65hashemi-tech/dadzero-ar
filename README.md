@@ -20,3 +20,11 @@ Versions (pick one on the page, or open `#<name>` directly):
 
 The interior layout, colours and lighting are a proposal, not taken from interior drawings.
 Model files and posters are generated with `tools/build-ar` in the main project (`node build-ar.mjs`, then `./make-posters.sh`).
+
+## نمای سه‌بعدی با فلش و زوم
+
+زیر تصویر کشتی هفت دکمه هست: چرخش به چپ و راست، نما از بالاتر و پایین‌تر، دورتر، نزدیک‌تر و برگشت به نمای اول. با اولین فشار، `viewer.js` و three.js (پوشه‌ی `vendor/`، حدود ۷۰۰ کیلوبایت) و فایل `.glb` همان نسخه بار می‌شوند و مدل زنده جای تصویر را می‌گیرد. روی کامپیوتر نمای سه‌بعدی خودش باز می‌شود. روی مدل می‌شود کشید؛ با صفحه‌کلید هم فلش‌ها، `+`، `-` و `0` کار می‌کنند.
+
+داخل خودِ نمای دوربین (AR Quick Look در آیفون و Scene Viewer در اندروید) نمی‌شود دکمه گذاشت، چون آن صفحه مال سیستم‌عامل است. آن‌جا چرخش و بزرگ‌نمایی با دو انگشت است.
+
+three.js r170 با مجوز MIT در `vendor/` است (`vendor/LICENSE-three.txt`).
