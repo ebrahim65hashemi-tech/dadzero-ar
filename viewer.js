@@ -1,6 +1,5 @@
-/* DADZERO: the live 3D view of the ship, used on the AR page (with arrow and zoom buttons) and at the top of the
-   site (drag with the mouse). It shows the same .glb files the Android AR view uses. The same file sits in
-   ar-page/ and dadzero-site/; keep the two copies identical.
+/* DADZERO: the live 3D view of the ship on the AR page, with arrow and zoom buttons, drag and keyboard.
+   It shows the same .glb files the Android AR view uses. (The site's hero has its own small viewer, hero3d.js.)
    create(canvas, { home: { az, pol, zoom }, spin: radians per second until the first touch }) */
 import * as THREE from "./vendor/three.module.min.js";
 import { GLTFLoader } from "./vendor/jsm/loaders/GLTFLoader.js";
